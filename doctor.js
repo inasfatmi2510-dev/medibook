@@ -3,24 +3,12 @@ const $$ = s => [...document.querySelectorAll(s)];
 
 const read = (k, d) => {
   try {
-    const raw = localStorage.getItem(k);
-    if (!raw) return d;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(d) && !Array.isArray(parsed) ? d : (parsed ?? d);
+    return JSON.parse(localStorage.getItem(k)) ?? d;
   } catch {
     return d;
   }
 };
-
-const save = (k, v) => {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-    return true;
-  } catch (err) {
-    $('#loginError').textContent = 'تعذر الحفظ في المتصفح: ' + err.message;
-    return false;
-  }
-};
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;',
@@ -30,10 +18,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   "'": '&#39;'
 }[c]));
 
-const cleanPhone = p => String(p ?? '')
-  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-  .replace(/\s+/g, '')
-  .trim();
+// توحيد رقم الهاتف (حذف المسافات) لتجنب أخطاء المطابقة
+const cleanPhone = p => String(p ?? '').replace(/\s+/g, '').trim();
 
 let doctors = [];
 let requests = [];
@@ -50,6 +36,7 @@ function refreshData() {
   accounts = read('mb_doctor_accounts', []);
 }
 
+// التبديل بين تبويب الدخول وتبويب إنشاء حساب
 function switchTab(mode) {
   $('#loginError').textContent = '';
   if (mode === 'login') {
@@ -68,15 +55,18 @@ function switchTab(mode) {
 $('#tabLogin').addEventListener('click', () => switchTab('login'));
 $('#tabRegister').addEventListener('click', () => switchTab('register'));
 
+// تسجيل الدخول (يدعم الحسابات المسجلة أو المضافة من لوحة المسؤول)
 function signIn(phone, code) {
   refreshData();
   const p = cleanPhone(phone);
-  const c = String(code ?? '').trim();
+  const c = String(code).trim();
 
-  let acc = accounts.find(x => cleanPhone(x.phone) === p && String(x.code).trim() === c);
+  // 1. البحث في حسابات الأطباء
+  let acc = accounts.find(x => cleanPhone(x.phone) === p && String(x.code) === c);
 
+  // 2. إذا أُضيف الطبيب من لوحة المسؤول (admin.html) برمز دخول، ننشئ له حساباً تلقائياً
   if (!acc) {
-    const adminDoc = doctors.find(d => cleanPhone(d.phone) === p && String(d.accessCode ?? '').trim() === c);
+    const adminDoc = doctors.find(d => cleanPhone(d.phone) === p && String(d.accessCode) === c);
     if (adminDoc) {
       acc = {
         id: Date.now(),
@@ -93,95 +83,78 @@ function signIn(phone, code) {
   if (!acc) return false;
 
   current = acc;
-  try {
-    sessionStorage.setItem('mb_current_doctor', JSON.stringify(acc));
-  } catch {}
+  sessionStorage.setItem('mb_current_doctor', JSON.stringify(acc));
   $('#doctorAccess').classList.add('hidden');
   $('#doctorDashboard').classList.remove('hidden');
   renderDashboard();
   return true;
 }
 
+// إرسال نموذج تسجيل الدخول
 $('#loginForm').addEventListener('submit', e => {
   e.preventDefault();
-  try {
-    const f = new FormData(e.target);
-    const p = cleanPhone(f.get('phone'));
-    const c = String(f.get('code') ?? '').trim();
-
-    if (signIn(p, c)) {
-      $('#loginError').textContent = '';
-      return;
-    }
-
-    refreshData();
-    const phoneExists = accounts.some(x => cleanPhone(x.phone) === p);
-    $('#loginError').textContent = phoneExists
-      ? 'رمز الدخول غير صحيح لهذا الرقم.'
-      : 'هذا الرقم غير مسجل بعد. اضغط على زر "إنشاء حساب جديد" في الأعلى للتسجيل.';
-  } catch (err) {
-    $('#loginError').textContent = 'حدث خطأ أثناء الدخول: ' + err.message;
-  }
+  const f = new FormData(e.target);
+  const ok = signIn(f.get('phone'), f.get('code'));
+  $('#loginError').textContent = ok ? '' : 'رقم الهاتف أو رمز الدخول غير صحيح. إذا لم يكن لديك حساب، اضغط على "إنشاء حساب جديد".';
 });
 
+// إرسال نموذج إنشاء حساب جديد
 $('#registerForm').addEventListener('submit', e => {
   e.preventDefault();
-  try {
-    refreshData();
-    const f = new FormData(e.target);
-    const name = String(f.get('name') ?? '').trim();
-    const specialty = String(f.get('specialty') ?? '').trim();
-    const commune = String(f.get('commune') ?? '').trim();
-    const address = String(f.get('address') ?? '').trim();
-    const phone = cleanPhone(f.get('phone'));
-    const code = String(f.get('code') ?? '').trim();
+  refreshData();
+  const f = new FormData(e.target);
+  const name = String(f.get('name')).trim();
+  const specialty = String(f.get('specialty')).trim();
+  const commune = String(f.get('commune')).trim();
+  const address = String(f.get('address')).trim();
+  const phone = cleanPhone(f.get('phone'));
+  const code = String(f.get('code')).trim();
 
-    if (accounts.some(a => cleanPhone(a.phone) === phone)) {
-      $('#loginError').textContent = 'رقم الهاتف هذا مسجل بالفعل. انتقل إلى "تسجيل الدخول" وأدخل رمزك.';
-      return;
-    }
-
-    let existingDoc = doctors.find(d => cleanPhone(d.phone) === phone);
-    let doctorId;
-
-    if (existingDoc) {
-      doctorId = existingDoc.id;
-      existingDoc.name = name || existingDoc.name;
-      existingDoc.specialty = specialty || existingDoc.specialty;
-      existingDoc.commune = commune || existingDoc.commune;
-      if (address) existingDoc.address = address;
-    } else {
-      doctorId = Date.now();
-      doctors.push({
-        id: doctorId,
-        name,
-        specialty,
-        commune,
-        address,
-        phone,
-        source: 'حساب طبيب مسجل'
-      });
-    }
-
-    const newAccount = {
-      id: Date.now() + 1,
-      doctorId,
-      name,
-      phone,
-      code
-    };
-
-    accounts.push(newAccount);
-    if (!save('mb_doctors', doctors) || !save('mb_doctor_accounts', accounts)) return;
-
-    e.target.reset();
-    $('#loginError').textContent = '';
-    signIn(phone, code);
-  } catch (err) {
-    $('#loginError').textContent = 'حدث خطأ أثناء إنشاء الحساب: ' + err.message;
+  if (accounts.some(a => cleanPhone(a.phone) === phone)) {
+    $('#loginError').textContent = 'رقم الهاتف هذا مسجل بالفعل. انتقل إلى تبويب "تسجيل الدخول".';
+    return;
   }
+
+  // التحقق مما إذا كان الطبيب موجوداً مسبقاً في الدليل بنفس الرقم لربط حجوزاته
+  let existingDoc = doctors.find(d => cleanPhone(d.phone) === phone);
+  let doctorId;
+
+  if (existingDoc) {
+    doctorId = existingDoc.id;
+    existingDoc.name = name || existingDoc.name;
+    existingDoc.specialty = specialty || existingDoc.specialty;
+    existingDoc.commune = commune || existingDoc.commune;
+    if (address) existingDoc.address = address;
+  } else {
+    doctorId = Date.now();
+    doctors.push({
+      id: doctorId,
+      name,
+      specialty,
+      commune,
+      address,
+      phone,
+      source: 'حساب طبيب مسجل'
+    });
+  }
+
+  const newAccount = {
+    id: Date.now() + 1,
+    doctorId,
+    name,
+    phone,
+    code
+  };
+
+  accounts.push(newAccount);
+  save('mb_doctors', doctors);
+  save('mb_doctor_accounts', accounts);
+
+  e.target.reset();
+  signIn(phone, code);
 });
 
+// عرض لوحة تحكم الطبيب
 function renderDashboard() {
   refreshData();
   const docInfo = doctors.find(d => Number(d.id) === Number(current.doctorId));
@@ -235,6 +208,7 @@ function renderDashboard() {
     : '<p class="muted">لم تضف أطباء آخرين بعد.</p>';
 }
 
+// إضافة طبيب جديد من داخل لوحة التحكم
 $('#addDoctorForm').addEventListener('submit', e => {
   e.preventDefault();
   refreshData();
@@ -249,10 +223,10 @@ $('#addDoctorForm').addEventListener('submit', e => {
   const id = Date.now();
   const d = {
     id,
-    name: String(f.get('name') ?? '').trim(),
-    specialty: String(f.get('specialty') ?? '').trim(),
-    commune: String(f.get('commune') ?? '').trim(),
-    address: String(f.get('address') ?? '').trim(),
+    name: String(f.get('name')).trim(),
+    specialty: String(f.get('specialty')).trim(),
+    commune: String(f.get('commune')).trim(),
+    address: String(f.get('address')).trim(),
     phone,
     source: 'أضيف بواسطة طبيب من داخل التطبيق'
   };
@@ -263,7 +237,7 @@ $('#addDoctorForm').addEventListener('submit', e => {
     doctorId: id,
     name: d.name,
     phone,
-    code: String(f.get('code') ?? '').trim()
+    code: String(f.get('code')).trim()
   });
 
   save('mb_doctors', doctors);
@@ -273,11 +247,10 @@ $('#addDoctorForm').addEventListener('submit', e => {
   renderDashboard();
 });
 
+// تسجيل الخروج
 $('#logout').addEventListener('click', () => {
   current = null;
-  try {
-    sessionStorage.removeItem('mb_current_doctor');
-  } catch {}
+  sessionStorage.removeItem('mb_current_doctor');
   $('#doctorDashboard').classList.add('hidden');
   $('#doctorAccess').classList.remove('hidden');
   $('#loginForm').reset();
@@ -285,11 +258,12 @@ $('#logout').addEventListener('click', () => {
   switchTab('login');
 });
 
+// استعادة الجلسة إذا كان الطبيب مسجلاً للدخول مسبقاً
 refreshData();
-try {
-  const savedSession = sessionStorage.getItem('mb_current_doctor');
-  if (savedSession) {
+const savedSession = sessionStorage.getItem('mb_current_doctor');
+if (savedSession) {
+  try {
     const parsed = JSON.parse(savedSession);
     signIn(parsed.phone, parsed.code);
-  }
-} catch {}
+  } catch {}
+}

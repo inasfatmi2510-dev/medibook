@@ -6,9 +6,6 @@
   <title>MediBook | واجهة الطبيب</title>
   <link rel="stylesheet" href="style.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    .hidden { display: none !important; }
-  </style>
 </head>
 <body>
   <header class="app-header">
@@ -22,11 +19,13 @@
       <h1>الدخول إلى واجهة الطبيب</h1>
       <p>سجّل الدخول بحسابك أو أنشئ حساباً جديداً لإدارة مواعيدك.</p>
 
+      <!-- أزرار التبديل بين الدخول والتسجيل -->
       <div class="auth-tabs" style="display:flex; gap:10px; margin-bottom:20px;">
         <button id="tabLogin" type="button" class="primary">تسجيل الدخول</button>
         <button id="tabRegister" type="button" class="secondary">إنشاء حساب جديد</button>
       </div>
 
+      <!-- نموذج تسجيل الدخول -->
       <form id="loginForm" class="form access-form">
         <label>رقم الهاتف
           <input name="phone" type="tel" placeholder="مثال: 0550000000" required>
@@ -37,6 +36,7 @@
         <button class="primary wide">تسجيل الدخول</button>
       </form>
 
+      <!-- نموذج إنشاء حساب جديد -->
       <form id="registerForm" class="form hidden">
         <label>اسم الطبيب
           <input name="name" placeholder="د. الاسم الكامل" required>
@@ -62,6 +62,7 @@
       <p id="loginError" class="error-text" style="color:#d93025; margin-top:10px;"></p>
     </section>
 
+    <!-- لوحة تحكم الطبيب -->
     <section id="doctorDashboard" class="hidden">
       <div class="heading">
         <span class="tag">مساحة خاصة بالطبيب</span>

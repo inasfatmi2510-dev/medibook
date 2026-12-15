@@ -1,5 +1,5 @@
-const communes=["الأغواط","قصر الحيران","بن ناصر بن شهرة","سيدي مخلوف","حاسي الدلاعة","حاسي الرمل","عين ماضي","تاجموت","الخنق","تاجرونة","العسافية","الحويطة"];
-const specialties=["طبيب عام","طب الأطفال","جراحة الأطفال","أمراض القلب والشرايين","طب العيون","الأمراض الجلدية","أمراض النساء والتوليد","الأنف والأذن والحنجرة","جراحة العظام والمفاصل","أمراض الجهاز الهضمي","الغدد الصماء والسكري","أمراض الكلى","المسالك البولية","الروماتيزم والمفاصل","الأمراض الصدرية والتنفسية","طب الأعصاب","الجراحة العامة","جراحة المخ والأعصاب","جراحة التجميل","طب الأسنان","تقويم الأسنان","العلاج الطبيعي","التحاليل الطبية","الأشعة والتصوير الطبي","الطب الرياضي","الطب الداخلي"];
+const communes=["الأغواط","أفلو","قصر الحيران","بن ناصر بن شهرة","سيدي مخلوف","حاسي الدلاعة","حاسي الرمل","عين ماضي","تاجموت","الخنق","تاجرونة","العسافية","الحويطة"];
+const specialties=["طب عام","طب الأسنان","أمراض النساء والتوليد","طب وجراحة العيون","طب الأطفال","أمراض القلب","الأمراض الجلدية","الأنف والأذن والحنجرة","جراحة العظام","الجراحة العامة","أمراض الكلى","أمراض الجهاز الهضمي","طب الأعصاب","أمراض الصدر","الغدد والسكري","الروماتيزم"];
 const starter=[
 
 
@@ -451,67 +451,43 @@ const starter=[
   },
  
 ];
-
+const extraDoctors=[
+ {id:101,name:"د. أمين نايت الحسين",specialty:"طب عام",commune:"الأغواط",address:"17 شارع الأمير خالد",phone:"0558536903",source:"دليل Celidoc — تحقق قبل الزيارة"},
+ {id:102,name:"د. نور الدين سباع",specialty:"طب عام",commune:"الأغواط",address:"شارع تونسي داود",phone:"0664181808",source:"دليل Celidoc — تحقق قبل الزيارة"},
+ {id:103,name:"د. أحمد بن حواش",specialty:"طب عام",commune:"الأغواط",address:"شتاتة الغربي",phone:"029927937",source:"دليل Celidoc — تحقق قبل الزيارة"},
+ {id:104,name:"د. دجميلة بدج",specialty:"طب عام",commune:"الأغواط",address:"شارع الاستقلال",phone:"0655174888",source:"دليل Celidoc — تحقق قبل الزيارة"},
+ {id:105,name:"د. مصطفى ڨوهيري",specialty:"طب عام",commune:"الأغواط",address:"حي ساسي بولفعاء، واحة الشمال",phone:"0676433815",source:"دليل Daaem — تحقق قبل الزيارة"},
+ {id:106,name:"د. حساني محمد",specialty:"الأمراض الجلدية",commune:"الأغواط",address:"شارع الغربية",phone:"029010101",source:"دليل Daaem — تحقق قبل الزيارة"},
+ {id:107,name:"د. نعيمة طالب",specialty:"أمراض النساء والتوليد",commune:"الأغواط",address:"شارع الغربية",phone:"029101641",source:"دليل Daaem — تحقق قبل الزيارة"},
+ {id:108,name:"د. بلقاسم بلعلي",specialty:"الأنف والأذن والحنجرة",commune:"الأغواط",address:"حي الغربية قرب السوق المغطى",phone:"0668462090",source:"دليل Daaem — تحقق قبل الزيارة"},
+ {id:109,name:"د. منال زرن",specialty:"طب عام",commune:"أفلو",address:"طريق تيارت",phone:"",source:"دليل AnnuMed — الهاتف غير منشور"},
+ {id:110,name:"د. فاطمة الزهراء زرم العربي",specialty:"طب عام",commune:"أفلو",address:"شارع العقيد لطفي",phone:"",source:"دليل AnnuMed — الهاتف غير منشور"},
+ {id:111,name:"د. رابح زتيرو",specialty:"طب عام",commune:"أفلو",address:"شارع تيارت، ص.ب 29",phone:"",source:"دليل AnnuMed — الهاتف غير منشور"},
+ {id:112,name:"د. مرّيم معيدي",specialty:"طب الأسنان",commune:"عين ماضي",address:"عين ماضي",phone:"0551301008",source:"دليل Daaem — تحقق قبل الزيارة"},
+ {id:113,name:"د. محمد العربي بن طيب",specialty:"طب الأسنان",commune:"قصر الحيران",address:"قصر الحيران",phone:"0562303877",source:"دليل Daaem — تحقق قبل الزيارة"}
+];
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let doctors=read("mb_doctors",starter), requests=read("mb_requests",[]);
-doctors=doctors.map(d=>({...d,commune:d.commune||d.city||"الأغواط",surname:d.surname||""}));
+let savedDoctors=read("mb_doctors",null);
+let doctors=(savedDoctors||[...starter,...extraDoctors]).map(d=>({...d,commune:d.commune||d.city||"الأغواط"}));
+for(const extra of extraDoctors){if(!doctors.some(d=>Number(d.id)===Number(extra.id)))doctors.push(extra);}
+let requests=read("mb_requests",[]);
 const save=()=>{localStorage.setItem("mb_doctors",JSON.stringify(doctors));localStorage.setItem("mb_requests",JSON.stringify(requests))};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-function toast(t){let x=$("#toast");x.textContent=t;x.classList.add("show");setTimeout(()=>x.classList.remove("show"),2500)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function fullName(d){return [d.name,d.surname].filter(Boolean).join(" ")}
-function fillSelect(id,items,first){$(id).innerHTML=`<option value="">${first}</option>`+items.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}
-fillSelect("#commune",communes,"كل البلديات");fillSelect("#adminCommune",communes,"اختاري البلدية");
-fillSelect("#specialty",specialties,"كل التخصصات");fillSelect("#adminSpecialty",specialties,"اختاري التخصص");
-function page(name){$$(".page").forEach(p=>p.classList.toggle("hidden",p.id!==name));$$("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="directory")renderDirectory();if(name==="patient")fillBooking();if(name==="doctor"){renderDoctorAccount();renderDoctorDashboard();renderDoctorAdmin()}window.scrollTo(0,0)}
-$$("[data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
+function showPage(id){["home","patientApp"].forEach(x=>$("#"+x)?.classList.toggle("hidden",x!==id));window.scrollTo(0,0);if(id==="patientApp"){renderDirectory();fillBooking()}}
+$("#openPatient")?.addEventListener("click",()=>showPage("patientApp"));
+$("#backHome")?.addEventListener("click",()=>showPage("home"));
+function fillSelect(el,items,first){el.innerHTML=`<option value="">${first}</option>`+items.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}
+fillSelect($("#commune"),communes,"كل البلديات");fillSelect($("#specialty"),specialties,"كل التخصصات");
 function renderDirectory(){
  const c=$("#commune").value,s=$("#specialty").value,q=$("#search").value.trim().toLowerCase();
- const list=doctors.filter(d=>(!c||d.commune===c)&&(!s||d.specialty===s)&&(!q||[fullName(d),d.specialty,d.address,d.commune,d.clinic].join(" ").toLowerCase().includes(q)));
+ const list=doctors.filter(d=>(!c||d.commune===c)&&(!s||d.specialty===s)&&(!q||[d.name,d.specialty,d.address,d.commune,d.clinic].join(" ").toLowerCase().includes(q)));
  $("#count").textContent=list.length;
- $("#doctorCards").innerHTML=list.length?list.map(d=>`<article class="doctor"><h3>${esc(fullName(d))}</h3><p class="specialty">${esc(d.specialty)}</p><p>📍 ${esc(d.commune||"غير محددة")} — ${esc(d.address||"العنوان غير متوفر")}</p><p>🏥 ${esc(d.clinic||"العيادة غير محددة")}</p><p>☎ ${esc(d.phone||"الهاتف غير منشور")}</p><small>بيانات أولية — يرجى التحقق</small><br><button data-book="${d.id}">طلب موعد</button>${d.phone?` <a href="tel:${esc(d.phone)}">اتصال</a>`:""}</article>`).join(""):'<div class="panel">لا توجد نتائج مطابقة.</div>';
- $$("[data-book]").forEach(b=>b.addEventListener("click",()=>{page("patient");$("#bookingDoctor").value=b.dataset.book}));
+ $("#doctorCards").innerHTML=list.length?list.map(d=>`<article class="doctor"><h3>${esc(d.name)}</h3><p class="specialty">${esc(d.specialty)}</p><p>📍 ${esc(d.commune||"البلدية غير محددة")} — ${esc(d.address||"العنوان غير منشور")}</p><p>☎ ${d.phone?esc(d.phone):"الهاتف غير منشور"}</p><small>${esc(d.source||"بيانات تحتاج إلى التحقق")}</small><br><button type="button" data-book="${d.id}">طلب موعد</button>${d.phone?` <a href="tel:${esc(d.phone)}">اتصال</a>`:""}</article>`).join(""):'<div class="panel">لا توجد نتائج مطابقة. جرّب تغيير البحث أو البلدية.</div>';
+ $$('[data-book]').forEach(b=>b.addEventListener("click",()=>{$("#bookingDoctor").value=b.dataset.book;$("#bookingPanel").scrollIntoView({behavior:"smooth"})}));
 }
-["#commune","#specialty","#search"].forEach(s=>$(s).addEventListener("input",renderDirectory));
+["#commune","#specialty","#search"].forEach(sel=>$(sel).addEventListener("input",renderDirectory));
 $("#clear").addEventListener("click",()=>{$("#commune").value="";$("#specialty").value="";$("#search").value="";renderDirectory()});
-function fillBooking(){$("#bookingDoctor").innerHTML='<option value="">اختاري الطبيب</option>'+doctors.map(d=>`<option value="${d.id}">${esc(fullName(d))} — ${esc(d.specialty)}</option>`).join("")}
-function statusText(s){return s==="pending"?"قيد الانتظار":s==="accepted"?"مقبول":"مرفوض"}
-$("#bookingForm").addEventListener("submit",e=>{
- e.preventDefault();const f=new FormData(e.target),d=doctors.find(x=>x.id===Number(f.get("doctor")));
- if(!d)return toast("اختاري الطبيب");
- const phone=String(f.get("phone")).trim();
- requests.unshift({id:Date.now(),patient:f.get("patient"),surname:f.get("surname"),age:Number(f.get("age")),phone,doctorId:d.id,doctor:fullName(d),date:f.get("date"),time:f.get("time"),note:f.get("note"),status:"pending"});
- save();e.target.reset();fillBooking();$("#patientLookupPhone").value=phone;renderPatientRequests(phone);toast("تم تسجيل طلبك محلياً");
-});
-function renderPatientRequests(phone){
- const list=requests.filter(r=>String(r.phone).trim()===String(phone).trim());
- $("#patientRequests").innerHTML=list.length?list.map(r=>`<div class="request"><b>${esc(r.doctor)}</b> — ${esc(r.date)} ${esc(r.time)} — الحالة: <b>${statusText(r.status)}</b></div>`).join(""):"<p>لا توجد طلبات لهذا الرقم في هذا المتصفح.</p>";
-}
-$("#lookupPatient").addEventListener("click",()=>{const p=$("#patientLookupPhone").value.trim();if(!p)return toast("أدخلي رقم الهاتف");renderPatientRequests(p)});
-function renderDoctorAccount(){const old=$("#doctorAccount").value;$("#doctorAccount").innerHTML='<option value="">اختَر الطبيب</option>'+doctors.map(d=>`<option value="${d.id}">${esc(fullName(d))} — ${esc(d.specialty)}</option>`).join("");if(old&&doctors.some(d=>String(d.id)===old))$("#doctorAccount").value=old}
-function renderDoctorDashboard(){
- const id=Number($("#doctorAccount").value),mine=requests.filter(r=>r.doctorId===id);
- $("#doctorTotal").textContent=mine.length;$("#doctorPending").textContent=mine.filter(r=>r.status==="pending").length;$("#doctorAccepted").textContent=mine.filter(r=>r.status==="accepted").length;$("#doctorRejected").textContent=mine.filter(r=>r.status==="rejected").length;
- $("#doctorRequests").innerHTML=!id?"<p>اختَر الطبيب لعرض طلباته.</p>":mine.length?mine.map(r=>`<div class="request"><span><b>${esc(r.patient)} ${esc(r.surname||"")}</b> — العمر: ${esc(r.age||"غير مسجل")} — الهاتف: ${esc(r.phone)}<br>الموعد: ${esc(r.date)} ${esc(r.time)} — ${statusText(r.status)}</span>${r.status==="pending"?`<span><button class="accept" data-status="accepted" data-id="${r.id}">قبول</button> <button class="reject" data-status="rejected" data-id="${r.id}">رفض</button></span>`:""}</div>`).join(""):"<p>لا توجد طلبات لهذا الطبيب.</p>";
- $$("[data-status]").forEach(b=>b.addEventListener("click",()=>{const r=requests.find(x=>x.id===Number(b.dataset.id));if(r){r.status=b.dataset.status;save();renderDoctorDashboard();toast("تم تحديث الطلب")}}));
-}
-$("#doctorAccount").addEventListener("change",renderDoctorDashboard);
-function renderDoctorAdmin(){
- $("#doctorAdmin").innerHTML=doctors.map(d=>`<div class="admin-doctor"><span><b>${esc(fullName(d))}</b> — ${esc(d.specialty)} — ${esc(d.commune)} — ${esc(d.phone||"لا يوجد هاتف")}</span><button data-del="${d.id}">حذف</button></div>`).join("");
- $$("[data-del]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("تأكيد حذف الطبيب؟"))return;doctors=doctors.filter(d=>d.id!==Number(b.dataset.del));save();renderDoctorAccount();renderDoctorDashboard();renderDoctorAdmin();renderDirectory();fillBooking()}));
-}
-$("#doctorForm").addEventListener("submit",e=>{
- e.preventDefault();const f=new FormData(e.target);
- doctors.push({id:Date.now(),name:f.get("name").trim(),surname:f.get("surname").trim(),specialty:f.get("specialty"),commune:f.get("commune"),address:f.get("address").trim(),phone:f.get("phone").trim(),clinic:f.get("clinic").trim(),source:"أضيف بواسطة المستخدم — يلزم التحقق"});
- save();e.target.reset();renderDoctorAccount();renderDoctorAdmin();renderDirectory();fillBooking();toast("تمت إضافة الطبيب");
-});
-function csvRow(line){let a=[],v="",q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===","&&!q){a.push(v.trim());v=""}else v+=c}a.push(v.trim());return a}
-$("#importDoctors").addEventListener("click",async()=>{
- const file=$("#doctorCsv").files[0];if(!file)return toast("اختاري ملف CSV");
- const lines=(await file.text()).replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)return toast("الملف فارغ");
- const h=csvRow(lines.shift()).map(x=>x.toLowerCase()),ix=k=>h.indexOf(k),required=["name","specialty","commune","phone"];
- if(required.some(k=>ix(k)<0))return toast("الأعمدة المطلوبة: name,specialty,commune,phone");
- let added=0;for(const line of lines){const a=csvRow(line),g=k=>ix(k)<0?"":(a[ix(k)]||"");if(required.some(k=>!g(k)))continue;doctors.push({id:Date.now()+added,name:g("name"),surname:g("surname"),specialty:g("specialty"),commune:g("commune"),address:g("address"),phone:g("phone"),clinic:g("clinic"),source:"استيراد CSV — يلزم التحقق"});added++}
- save();renderDoctorAccount();renderDoctorAdmin();renderDirectory();fillBooking();$("#importStatus").textContent=`تم استيراد ${added} طبيب.`;toast(`تمت إضافة ${added} طبيب`)
-});
-renderDirectory();fillBooking();renderDoctorAccount();renderDoctorDashboard();renderDoctorAdmin();
+function fillBooking(){$("#bookingDoctor").innerHTML='<option value="">اختيار الطبيب</option>'+doctors.map(d=>`<option value="${d.id}">${esc(d.name)} — ${esc(d.specialty)} (${esc(d.commune||"")})</option>`).join("")}
+$("#bookingForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),d=doctors.find(x=>x.id===Number(f.get("doctor")));if(!d)return;requests.unshift({id:Date.now(),patient:f.get("patient"),phone:f.get("phone"),doctor:d.name,doctorId:d.id,date:f.get("date"),time:f.get("time"),note:f.get("note"),status:"pending"});save();e.target.reset();alert("تم إرسال طلب الحجز. انتظر تأكيد الطبيب.");});
+showPage("home");
