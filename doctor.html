@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MediBook | واجهة الطبيب</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <a class="logo" href="index.html">✚ Medi<span>Book</span></a>
+    <a class="nav-link" href="index.html">العودة إلى الصفحة الأولى</a>
+  </header>
+
+  <main class="page">
+    <section id="doctorAccess" class="panel access-panel">
+      <span class="tag">منطقة الطبيب</span>
+      <h1>الدخول إلى واجهة الطبيب</h1>
+      <p>سجّل الدخول بحسابك أو أنشئ حساباً جديداً لإدارة مواعيدك.</p>
+
+      <div class="auth-tabs" style="display:flex; gap:10px; margin-bottom:20px;">
+        <button id="tabLogin" type="button" class="primary">تسجيل الدخول</button>
+        <button id="tabRegister" type="button" class="secondary">إنشاء حساب جديد</button>
+      </div>
+
+      <form id="loginForm" class="form access-form">
+        <label>رقم الهاتف
+          <input name="phone" type="tel" placeholder="مثال: 0550000000" required>
+        </label>
+        <label>رمز الدخول
+          <input name="code" type="password" placeholder="أدخل رمز الدخول" required>
+        </label>
+        <button class="primary wide">تسجيل الدخول</button>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <label>اسم الطبيب
+          <input name="name" placeholder="د. الاسم الكامل" required>
+        </label>
+        <label>التخصص
+          <input name="specialty" placeholder="مثال: طب عام، طب الأسنان..." required>
+        </label>
+        <label>البلدية
+          <input name="commune" value="الأغواط" required>
+        </label>
+        <label>العنوان (اختياري)
+          <input name="address" placeholder="الحي أو الشارع">
+        </label>
+        <label>رقم الهاتف
+          <input name="phone" type="tel" placeholder="رقم الهاتف للدخول والحجز" required>
+        </label>
+        <label>رمز الدخول (4 أحرف أو أرقام على الأقل)
+          <input name="code" type="password" minlength="4" required>
+        </label>
+        <button class="primary wide">إنشاء الحساب والدخول</button>
+      </form>
+
+      <p id="loginError" class="error-text" style="color:#d93025; margin-top:10px;"></p>
+    </section>
+
+    <section id="doctorDashboard" class="hidden">
+      <div class="heading">
+        <span class="tag">مساحة خاصة بالطبيب</span>
+        <h1 id="doctorWelcome">لوحة الطبيب</h1>
+        <p id="doctorMeta" class="muted"></p>
+      </div>
+
+      <div class="stats">
+        <div>كل الطلبات<b id="dTotal">0</b></div>
+        <div>قيد الانتظار<b id="dPending">0</b></div>
+        <div>مقبولة<b id="dAccepted">0</b></div>
+        <div>مرفوضة<b id="dRejected">0</b></div>
+      </div>
+
+      <section class="panel">
+        <h2>حجوزات المرضى</h2>
+        <div id="myRequests"></div>
+      </section>
+
+      <section class="panel">
+        <h2>إضافة طبيب جديد</h2>
+        <p class="muted">أدخل بيانات الطبيب ورمز دخوله حتى يتمكن من استخدام واجهته لاحقاً.</p>
+        <form id="addDoctorForm" class="form">
+          <label>اسم الطبيب<input name="name" required></label>
+          <label>التخصص<input name="specialty" required></label>
+          <label>البلدية / القرية<input name="commune" required></label>
+          <label>العنوان<input name="address"></label>
+          <label>رقم الهاتف<input name="phone" type="tel" required></label>
+          <label>رمز دخول الطبيب<input name="code" type="password" minlength="4" required></label>
+          <button class="primary wide">إضافة الطبيب</button>
+        </form>
+        <div id="addedDoctors" class="added-list"></div>
+      </section>
+
+      <button id="logout" class="secondary" type="button">تسجيل الخروج</button>
+    </section>
+  </main>
+
+  <footer>© 2026 MediBook — مشروع تعليمي تجريبي</footer>
+  <script src="doctors-data.js"></script>
+  <script src="doctor.js"></script>
+</body>
+</html>

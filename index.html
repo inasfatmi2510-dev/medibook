@@ -1,68 +1,32 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MediBook | منصة المريض والطبيب</title>
-<link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MediBook | الأغواط</title><link rel="stylesheet" href="style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></head>
 <body>
-<header><a class="logo" href="#" data-page="home">✚ Medi<span>Book</span></a><nav>
-<button data-page="home" class="active">الرئيسية</button>
-<button data-page="directory">دليل الأطباء</button>
-<button data-page="patient">مساحة المريض</button>
-<button data-page="doctor">مساحة الطبيب</button>
-</nav></header>
-<main>
-<section id="home" class="page">
-<div class="hero"><div><span class="tag">دليلك الصحي في ولاية الأغواط</span><h1>منصة تجمع المريض بالطبيب<br><em>بسهولة وتنظيم</em></h1><p>ابحث عن الطبيب حسب التخصص والبلدية، أرسل طلب موعد، وتابع حالة الطلب من مساحة المريض.</p><button class="primary" data-page="directory">تصفح دليل الأطباء ←</button></div><div class="hero-icon">🩺</div></div>
-<div class="quick"><div><b>48</b><span>سجل طبيب أولي مرفق بالمشروع</span></div><div><b>26</b><span>تخصصاً للبحث</span></div><div><b>12</b><span>بلدية في قائمة الدليل</span></div></div>
-<div class="notice"><b>تنبيه مهم:</b> بيانات الأطباء الموجودة أمثلة أولية من الملف السابق وليست قائمة رسمية أو مؤكدة. يجب التحقق من الاسم والهاتف والعنوان قبل الاعتماد عليها. لا تدخلي بيانات صحية حقيقية في هذه النسخة التجريبية.</div>
+<main class="portal-page">
+<section id="home" class="portal-wrap">
+ <a class="logo portal-logo" href="index.html">✚ Medi<span>Book</span></a>
+ <span class="tag">دليلك الصحي في ولاية الأغواط</span>
+ <h1>مرحباً بك في <em>MediBook</em></h1>
+ <p class="portal-subtitle">اختر الواجهة التي تريد الدخول إليها</p>
+ <div class="portal-grid">
+  <button id="openPatient" class="portal-card" type="button"><span class="portal-icon">👤</span><strong>واجهة المستخدم</strong><span>ابحث عن طبيب حسب البلدية والتخصص، واطّلع على معلومات الاتصال وأرسل طلب حجز.</span><b>الدخول إلى واجهة المستخدم ←</b></button>
+  <a class="portal-card doctor-portal" href="doctor.html"><span class="portal-icon">🩺</span><strong>واجهة الطبيب</strong><span>دخول خاص للطبيب لمتابعة طلبات المرضى وإضافة أطباء إلى الدليل.</span><b>الدخول إلى واجهة الطبيب ←</b></a>
+ </div>
+ <p class="portal-foot">MediBook — خدمة دليل وحجز تجريبية</p>
 </section>
-
-<section id="directory" class="page hidden">
-<div class="heading"><span class="tag">دليل محلي</span><h1>الأطباء في ولاية الأغواط</h1><p>ابحث باسم الطبيب أو اللقب أو التخصص أو العنوان.</p></div>
-<div class="filters">
-<label>البلدية<select id="commune"></select></label>
-<label>التخصص<select id="specialty"></select></label>
-<label class="search">بحث<input id="search" placeholder="اسم الطبيب أو اللقب أو التخصص أو العنوان"></label>
-<button id="clear" class="secondary">مسح الفلاتر</button>
-</div>
-<p class="count"><b id="count">0</b> طبيب في نتائج البحث <span>— تحقق من البيانات هاتفياً.</span></p>
-<div id="doctorCards" class="cards"></div>
-<div class="sources"><h3>أدلة عامة للمراجعة والتحقق</h3><a href="https://djazair.celidoc.com/doctor/laghouat" target="_blank" rel="noopener">Celidoc – أطباء الأغواط</a><a href="https://www.addalile.com/tib/laghouat.php" target="_blank" rel="noopener">Addalile – الدليل الطبي</a><a href="https://www.tibdz.com/laghouat/medecine-generale?lang=ar" target="_blank" rel="noopener">TibDZ – الطب العام</a></div>
+<section id="patientApp" class="hidden">
+ <header class="app-header"><a class="logo" href="#">✚ Medi<span>Book</span></a><button id="backHome" class="secondary" type="button">← الصفحة الأولى</button></header>
+ <div class="page">
+  <div class="heading"><span class="tag">دليل الأطباء المحلي</span><h1>الأطباء في ولاية الأغواط</h1><p>ابحث حسب البلدية أو التخصص أو اسم الطبيب، ثم أرسل طلب موعد.</p></div>
+  <div class="filters"><label>البلدية<select id="commune"></select></label><label>التخصص<select id="specialty"></select></label><label class="search">بحث<input id="search" placeholder="اسم الطبيب أو العنوان"></label><button id="clear" class="secondary clear-filters" type="button">↺ مسح الفلاتر</button></div>
+  <p class="count"><b id="count">0</b> طبيب في القائمة الحالية <span>— القائمة غير رسمية وقد لا تكون كاملة.</span></p>
+  <div id="doctorCards" class="cards"></div>
+  <section id="bookingPanel" class="panel"><div class="heading"><span class="tag">طلب حجز</span><h2>إرسال طلب موعد</h2><p>الحجز لا يصبح مؤكداً إلا بعد موافقة الطبيب.</p></div>
+   <form id="bookingForm" class="form"><label>اسم المريض<input name="patient" required></label><label>رقم الهاتف<input name="phone" type="tel" required></label><label class="wide">الطبيب<select id="bookingDoctor" name="doctor" required></select></label><label>التاريخ<input name="date" type="date" required></label><label>الوقت<select name="time" required><option value="">اختيار الوقت</option><option>09:00</option><option>10:00</option><option>11:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></label><label class="wide">ملاحظة<textarea name="note"></textarea></label><button class="primary wide">إرسال طلب الحجز</button></form>
+  </section>
+  <div class="sources"><b>مصادر عامة للتحقق من بيانات الأطباء:</b><a href="https://algeria.celidoc.com/doctor/laghouat" target="_blank" rel="noopener">Celidoc</a><a href="https://www.annumed.sante-dz.com/annuaire?wilaya=3" target="_blank" rel="noopener">AnnuMed</a><a href="https://daaemcare.com/medecins/laghouat" target="_blank" rel="noopener">Daaem</a></div>
+  <p class="notice">تنبيه: أرقام الهواتف والعناوين مأخوذة من أدلة عامة وقد تتغير. اتصل بالعيادة قبل التنقل. لا تدخل معلومات طبية حساسة في هذا النموذج التجريبي.</p>
+ </div>
 </section>
-
-<section id="patient" class="page hidden">
-<div class="heading"><span class="tag">واجهة المريض</span><h1>مساحة المريض</h1><p>املأ بياناتك ثم أرسل طلب الموعد، ويمكنك متابعة طلباتك برقم هاتفك.</p></div>
-<div class="panel"><h2>طلب موعد جديد</h2>
-<form id="bookingForm" class="form">
-<label>الاسم<input name="patient" required autocomplete="given-name"></label>
-<label>اللقب<input name="surname" required autocomplete="family-name"></label>
-<label>العمر<input name="age" type="number" min="1" max="120" required placeholder="مثال: 22"></label>
-<label>رقم الهاتف<input name="phone" type="tel" required placeholder="05 / 06 / 07"></label>
-<label>الطبيب<select id="bookingDoctor" name="doctor" required></select></label>
-<label>تاريخ الموعد المطلوب<input name="date" type="date" required></label>
-<label>الوقت<select name="time" required><option value="">اختاري الوقت</option><option>09:00</option><option>10:00</option><option>11:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></label>
-<label class="wide">ملاحظة اختيارية<textarea name="note" placeholder="اكتبي ملاحظة غير طبية ضرورية للحجز فقط"></textarea></label>
-<button class="primary wide">إرسال طلب الموعد</button>
-</form></div>
-<div class="panel"><h2>متابعة طلباتي</h2><div class="lookup-row"><label>رقم الهاتف<input id="patientLookupPhone" type="tel" placeholder="أدخلي رقم الهاتف المستخدم في الحجز"></label><button id="lookupPatient" class="secondary">عرض طلباتي</button></div><div id="patientRequests"><p>أدخلي رقم هاتفك لعرض الطلبات المسجلة في هذا المتصفح.</p></div></div>
-</section>
-
-<section id="doctor" class="page hidden">
-<div class="heading"><span class="tag">واجهة الطبيب</span><h1>مساحة تحكم الطبيب</h1><p>اختَر اسم الطبيب لعرض طلبات المواعيد الخاصة به وتحديث حالتها، أو أضف طبيباً إلى الدليل.</p></div>
-<div class="panel"><h2>الدخول إلى لوحة الطبيب التجريبية</h2><label class="standalone-label">اختيار ملف الطبيب<select id="doctorAccount"></select></label><div class="stats"><div>كل الطلبات <b id="doctorTotal">0</b></div><div>قيد الانتظار <b id="doctorPending">0</b></div><div>مقبولة <b id="doctorAccepted">0</b></div><div>مرفوضة <b id="doctorRejected">0</b></div></div><div id="doctorRequests"><p>اختَر الطبيب لعرض طلباته.</p></div></div>
-<div class="panel add"><h2>إضافة طبيب جديد</h2><p class="muted">أدخلي بيانات الطبيب الحقيقية بعد التأكد من موافقته وصحة معلومات التواصل.</p>
-<form id="doctorForm" class="form">
-<label>الاسم<input name="name" required></label><label>اللقب<input name="surname" required></label>
-<label>التخصص<select name="specialty" id="adminSpecialty" required></select></label>
-<label>البلدية<select name="commune" id="adminCommune" required></select></label>
-<label class="wide">العنوان بالتفصيل<input name="address" placeholder="الشارع، الحي، معلم قريب"></label>
-<label>رقم الهاتف<input name="phone" type="tel" required></label><label>اسم العيادة<input name="clinic"></label>
-<button class="primary wide">حفظ الطبيب في الدليل</button></form><div id="doctorAdmin"></div></div>
-<div class="panel"><h2>إضافة عدد كبير من الأطباء دفعة واحدة</h2><p class="muted">يمكنك استيراد ملف CSV يحتوي الأعمدة: name,surname,specialty,commune,address,phone,clinic. استخدمي بيانات موثوقة فقط.</p><label class="file-label">اختيار ملف CSV<input id="doctorCsv" type="file" accept=".csv,text/csv"></label><button id="importDoctors" class="secondary">استيراد الأطباء</button><p id="importStatus" class="muted"></p></div>
-</section>
-</main>
-<footer>© 2026 MediBook — نموذج تعليمي تجريبي محلي</footer><div id="toast"></div><script src="script.js"></script>
+</main><footer>© 2026 MediBook — مشروع تعليمي تجريبي</footer><script src="script.js"></script>
 </body></html>

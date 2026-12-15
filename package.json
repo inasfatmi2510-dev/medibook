@@ -1,0 +1,8 @@
+{
+  "name": "medibook-laghouat",
+  "version": "2.0.0",
+  "private": true,
+  "description": "منصة محلية لإدارة دليل الأطباء وحجوزات المرضى مع صلاحيات منفصلة",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=18"}
+}
